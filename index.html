@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Health Risk Advisor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: #0b1120;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .lang-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid #334155;
+            margin-bottom: 20px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            color: #f1f5f9;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #38bdf8;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 18px;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            margin-top: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 50;
+            display: none;
+        }
+
+        .result-item {
+            padding: 14px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #334155;
+        }
+
+        .result-item:hover {
+            background: #0f172a;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: #f1f5f9;
+        }
+
+        .result-meta {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 3px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 0;
+            display: none;
+        }
+
+        .spinner {
+            width: 42px;
+            height: 42px;
+            border: 3px solid #334155;
+            border-top: 3px solid #38bdf8;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 14px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .result-box {
+            display: none;
+        }
+
+        .location-tag {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .risk-banner {
+            text-align: center;
+            padding: 28px 20px;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .risk-low { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .risk-moderate { background: linear-gradient(135deg, #ea580c, #c2410c); }
+        .risk-high { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+        .risk-extreme { background: linear-gradient(135deg, #9333ea, #7e22ce); }
+
+        .risk-banner h2 {
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .risk-banner p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .precautions {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .precautions h3 {
+            font-size: 15px;
+            margin-bottom: 14px;
+            color: #e2e8f0;
+        }
+
+        .precautions ul {
+            padding-left: 18px;
+        }
+
+        .precautions li {
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .about-section {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid #334155;
+        }
+
+        .about-section h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #e2e8f0;
+        }
+
+        .about-section p {
+            font-size: 14px;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .about-tech {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: #450a0a;
+            color: #fca5a5;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 12px;
+            text-align: center;
+            font-size: 13px;
+            display: none;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="lang-btn" onclick="toggleLanguage()">हिंदी</button>
+            <h1 id="title">Global Health Risk Advisor</h1>
+            <p id="subtitle">Search any place in the world • Get instant health risk</p>
+        </div>
+
+        <div class="card">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="searchInput" 
+                       placeholder="Search city, place or country..." 
+                       oninput="searchLocation()">
+                <div class="search-results" id="searchResults"></div>
+            </div>
+
+            <button class="btn btn-primary" id="gpsBtn" onclick="getCurrentLocation()">
+                📍 Use My Current Location
+            </button>
+
+            <div class="error" id="errorBox"></div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p id="loadingText">Getting live weather & air quality...</p>
+            </div>
+
+            <div class="result-box" id="resultBox">
+                <div class="location-tag" id="locationTag"></div>
+
+                <div class="risk-banner" id="riskBanner">
+                    <h2 id="overallRisk">--</h2>
+                    <p id="riskMessage">--</p>
+                </div>
+
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-label" id="labelTemp">Temperature</div>
+                        <div class="stat-value"><span id="tempValue">--</span>°</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label" id="labelHumidity">Humidity</div>
+                        <div class="stat-value"><span id="humidityValue">--</span>%</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label" id="labelAQI">Air Quality</div>
+                        <div class="stat-value" id="aqiValue">--</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label" id="labelHeat">Heat Index</div>
+                        <div class="stat-value"><span id="heatValue">--</span>°</div>
+                    </div>
+                </div>
+
+                <div class="precautions">
+                    <h3 id="precTitle">Recommended Precautions</h3>
+                    <ul id="precautionsList"></ul>
+                </div>
+            </div>
+
+            <!-- About Section -->
+            <div class="about-section">
+                <h3 id="aboutTitle">About this App</h3>
+                <p id="aboutText">
+                    This application helps users understand health risks caused by weather conditions and air quality. 
+                    It automatically fetches real-time temperature, humidity, and AQI for any location in the world 
+                    and provides simple precautions.
+                </p>
+                <p class="about-tech" id="aboutTech">
+                    Built by Mohammad Fahad • Weather data by Open-Meteo • Made for Hackathon
+                </p>
+            </div>
+        </div>
+
+        <div class="footer">
+            Powered by Open-Meteo • Made for Hackathon
+        </div>
+    </div>
+
+    <script>
+        let currentLang = "en";
+        let searchTimeout;
+
+        const t = {
+            en: {
+                title: "Global Health Risk Advisor",
+                subtitle: "Search any place in the world • Get instant health risk",
+                gps: "📍 Use My Current Location",
+                loading: "Getting live weather & air quality...",
+                temp: "Temperature",
+                humidity: "Humidity",
+                aqi: "Air Quality",
+                heat: "Heat Index",
+                prec: "Recommended Precautions",
+                lang: "हिंदी",
+                placeholder: "Search city, place or country...",
+                aboutTitle: "About this App",
+                aboutText: "This application helps users understand health risks caused by weather conditions and air quality. It automatically fetches real-time temperature, humidity, and AQI for any location in the world and provides simple precautions.",
+                aboutTech: "Built by Mohammad Fahad • Weather data by Open-Meteo • Made for Hackathon"
+            },
+            hi: {
+                title: "ग्लोबल स्वास्थ्य जोखिम सलाहकार",
+                subtitle: "दुनिया में कहीं भी खोजें • तुरंत स्वास्थ्य जोखिम जानें",
+                gps: "📍 मेरी वर्तमान लोकेशन",
+                loading: "लाइव मौसम और वायु गुणवत्ता लाई जा रही है...",
+                temp: "तापमान",
+                humidity: "नमी",
+                aqi: "वायु गुणवत्ता",
+                heat: "हीट इंडेक्स",
+                prec: "सुझाई गई सावधानियाँ",
+                lang: "English",
+                placeholder: "शहर, जगह या देश खोजें...",
+                aboutTitle: "इस ऐप के बारे में",
+                aboutText: "यह एप्लिकेशन उपयोगकर्ताओं को मौसम की स्थिति और वायु गुणवत्ता के कारण होने वाले स्वास्थ्य जोखिमों को समझने में मदद करता है। यह दुनिया में किसी भी स्थान के लिए रीयल-टाइम तापमान, नमी और AQI अपने आप लाता है और सरल सावधानियाँ बताता है।",
+                aboutTech: "HTML, CSS और JavaScript से बनाया गया • मौसम डेटा Open-Meteo से • हैकाथॉन के लिए"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === "en" ? "hi" : "en";
+            updateUI();
+        }
+
+        function updateUI() {
+            const lang = t[currentLang];
+            document.getElementById("title").innerText = lang.title;
+            document.getElementById("subtitle").innerText = lang.subtitle;
+            document.getElementById("gpsBtn").innerText = lang.gps;
+            document.getElementById("loadingText").innerText = lang.loading;
+            document.getElementById("labelTemp").innerText = lang.temp;
+            document.getElementById("labelHumidity").innerText = lang.humidity;
+            document.getElementById("labelAQI").innerText = lang.aqi;
+            document.getElementById("labelHeat").innerText = lang.heat;
+            document.getElementById("precTitle").innerText = lang.prec;
+            document.querySelector(".lang-btn").innerText = lang.lang;
+            document.getElementById("searchInput").placeholder = lang.placeholder;
+            document.getElementById("aboutTitle").innerText = lang.aboutTitle;
+            document.getElementById("aboutText").innerText = lang.aboutText;
+            document.getElementById("aboutTech").innerText = lang.aboutTech;
+        }
+
+        function showError(msg) {
+            const el = document.getElementById("errorBox");
+            el.innerText = msg;
+            el.style.display = "block";
+        }
+
+        function hideError() {
+            document.getElementById("errorBox").style.display = "none";
+        }
+
+        function searchLocation() {
+            clearTimeout(searchTimeout);
+            const query = document.getElementById("searchInput").value.trim();
+
+            if (query.length < 2) {
+                document.getElementById("searchResults").style.display = "none";
+                return;
+            }
+
+            searchTimeout = setTimeout(async () => {
+                try {
+                    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=8&language=en&format=json`);
+                    const data = await res.json();
+                    const box = document.getElementById("searchResults");
+                    box.innerHTML = "";
+
+                    if (!data.results || data.results.length === 0) {
+                        box.innerHTML = `<div class="result-item"><div class="result-name">No results found</div></div>`;
+                        box.style.display = "block";
+                        return;
+                    }
+
+                    data.results.forEach(place => {
+                        const name = place.name || "";
+                        const state = place.admin1 || "";
+                        const country = place.country || "";
+                        const meta = [state, country].filter(Boolean).join(" • ");
+
+                        const div = document.createElement("div");
+                        div.className = "result-item";
+                        div.innerHTML = `
+                            <div class="result-name">${name}</div>
+                            <div class="result-meta">${meta}</div>
+                        `;
+                        div.onclick = () => {
+                            document.getElementById("searchResults").style.display = "none";
+                            document.getElementById("searchInput").value = name;
+                            const fullName = [name, state, country].filter(Boolean).join(", ");
+                            fetchData(place.latitude, place.longitude, fullName);
+                        };
+                        box.appendChild(div);
+                    });
+
+                    box.style.display = "block";
+                } catch (e) {
+                    console.error(e);
+                }
+            }, 350);
+        }
+
+        function getCurrentLocation() {
+            hideError();
+            if (!navigator.geolocation) {
+                showError(currentLang === "en" ? "Location not supported" : "लोकेशन सपोर्ट नहीं है");
+                return;
+            }
+
+            document.getElementById("loading").style.display = "block";
+            document.getElementById("resultBox").style.display = "none";
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+
+                    try {
+                        const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+                        const geoData = await geoRes.json();
+
+                        let placeName = "Current Location";
+                        if (geoData) {
+                            const city = geoData.city || geoData.locality || geoData.principalSubdivision || "";
+                            const country = geoData.countryName || "";
+                            placeName = [city, country].filter(Boolean).join(", ") || "Current Location";
+                        }
+
+                        fetchData(lat, lon, placeName);
+                    } catch (err) {
+                        fetchData(lat, lon, "Current Location");
+                    }
+                },
+                () => {
+                    document.getElementById("loading").style.display = "none";
+                    showError(currentLang === "en" ? "Please allow location access" : "कृपया लोकेशन अनुमति दें");
+                }
+            );
+        }
+
+        async function fetchData(lat, lon, locationName) {
+            document.getElementById("loading").style.display = "block";
+            document.getElementById("resultBox").style.display = "none";
+            document.getElementById("searchResults").style.display = "none";
+            hideError();
+
+            try {
+                const [weatherRes, aqiRes] = await Promise.all([
+                    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m`),
+                    fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi`)
+                ]);
+
+                const weather = await weatherRes.json();
+                const aqiData = await aqiRes.json();
+
+                const temp = weather.current.temperature_2m;
+                const humidity = weather.current.relative_humidity_2m;
+                const aqi = aqiData.current?.us_aqi || 0;
+
+                document.getElementById("loading").style.display = "none";
+                showResult(temp, humidity, aqi, locationName);
+            } catch (err) {
+                document.getElementById("loading").style.display = "none";
+                showError(currentLang === "en" ? "Failed to load data" : "डेटा लोड नहीं हो सका");
+            }
+        }
+
+        function showResult(temp, humidity, aqi, locationName) {
+            let heatIndex = temp;
+            if (temp >= 27) {
+                heatIndex = 0.5 * (temp + 61 + ((temp - 68) * 1.2) + (humidity * 0.094));
+            }
+            heatIndex = Math.round(heatIndex * 10) / 10;
+
+            let level = "Low", levelH = "कम", cls = "risk-low";
+            let msg = "Safe for normal activities";
+            let msgH = "सामान्य गतिविधियों के लिए सुरक्षित";
+
+            if (heatIndex >= 52 || aqi >= 201) {
+                level = "Extreme"; levelH = "अत्यधिक"; cls = "risk-extreme";
+                msg = "Very Dangerous • Stay Indoors";
+                msgH = "बहुत खतरनाक • घर के अंदर रहें";
+            } else if (heatIndex >= 40 || aqi >= 151) {
+                level = "High"; levelH = "उच्च"; cls = "risk-high";
+                msg = "High Risk • Take Strong Precautions";
+                msgH = "उच्च जोखिम • मजबूत सावधानियाँ बरतें";
+            } else if (heatIndex >= 32 || aqi >= 101) {
+                level = "Moderate"; levelH = "मध्यम"; cls = "risk-moderate";
+                msg = "Be Careful • Limit Outdoor Time";
+                msgH = "सावधान रहें • बाहरी समय सीमित करें";
+            }
+
+            const precEN = {
+                Low: ["Continue normal activities", "Stay hydrated", "Wear comfortable clothes"],
+                Moderate: ["Limit outdoor time", "Wear light clothes", "Carry water", "Protect from sun"],
+                High: ["Reduce outdoor work", "Drink lots of water", "Use fan/AC", "Wear mask if AQI is high", "Rest if you feel weak"],
+                Extreme: ["Stay indoors", "Keep windows closed", "Wear N95 mask if going out", "Only essential movement", "Seek medical help if needed"]
+            };
+
+            const precHI = {
+                Low: ["सामान्य गतिविधियाँ जारी रखें", "पर्याप्त पानी पिएं", "आरामदायक कपड़े पहनें"],
+                Moderate: ["बाहर का समय सीमित करें", "हल्के कपड़े पहनें", "पानी साथ रखें", "धूप से बचाव करें"],
+                High: ["बाहरी काम कम करें", "बहुत पानी पिएं", "पंखा/एसी चलाएं", "AQI अधिक हो तो मास्क पहनें", "कमजोरी लगे तो आराम करें"],
+                Extreme: ["घर के अंदर रहें", "खिड़कियाँ बंद रखें", "बाहर जाएं तो N95 मास्क पहनें", "केवल जरूरी काम करें", "जरूरत हो तो डॉक्टर से संपर्क करें"]
+            };
+
+            document.getElementById("resultBox").style.display = "block";
+            document.getElementById("locationTag").innerText = "📍 " + locationName;
+            document.getElementById("overallRisk").innerText = currentLang === "en" ? level + " Risk" : levelH + " जोखिम";
+            document.getElementById("riskMessage").innerText = currentLang === "en" ? msg : msgH;
+            document.getElementById("riskBanner").className = "risk-banner " + cls;
+
+            document.getElementById("tempValue").innerText = temp;
+            document.getElementById("humidityValue").innerText = humidity;
+            document.getElementById("aqiValue").innerText = aqi;
+            document.getElementById("heatValue").innerText = heatIndex;
+
+            const list = document.getElementById("precautionsList");
+            list.innerHTML = "";
+            const items = currentLang === "en" ? precEN[level] : precHI[level];
+            items.forEach(item => {
+                const li = document.createElement("li");
+                li.innerText = item;
+                list.appendChild(li);
+            });
+        }
+
+        document.addEventListener("click", e => {
+            if (!e.target.closest(".search-wrapper")) {
+                document.getElementById("searchResults").style.display = "none";
+            }
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>
